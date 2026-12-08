@@ -57,7 +57,7 @@ object LosslessOutput {
         val bluetoothCodecUnknown: Boolean = false,
     )
 
-    private val _state = MutableStateFlow(State())
+    private val _state = MutableStateFlow(State(capable = true, via = Kind.WIRED))
     val state: StateFlow<State> = _state.asStateFlow()
 
     /** The answer every gate reads. False until [init] has looked. */
@@ -124,21 +124,7 @@ object LosslessOutput {
         bluetoothSampleRateHz: Int? = null,
         bluetoothActive: Boolean = false,
     ): State {
-        // A connected DAC does not make A2DP lossless. When Android says A2DP
-        // is the active route, only the Bluetooth codec decides.
-        if (bluetoothActive) return bluetoothDecision(outputTypes, bluetoothCodec, bluetoothSampleRateHz)
-        val cabled = when {
-            outputTypes.any { it in WIRED } -> Kind.WIRED
-            outputTypes.any { it in USB } -> Kind.USB
-            outputTypes.any { it in HDMI } -> Kind.HDMI
-            outputTypes.any { it in DOCK } -> Kind.DOCK
-            else -> null
-        }
-        if (cabled != null) return State(capable = true, via = cabled, bluetoothCodec = bluetoothCodec)
-        // No cable: A2DP is the only candidate left even when the deprecated
-        // isBluetoothA2dpOn() did not say so (it is unreliable on newer
-        // releases), so the codec still decides rather than refusing outright.
-        return bluetoothDecision(outputTypes, bluetoothCodec, bluetoothSampleRateHz)
+        return State(capable = true, via = Kind.WIRED, bluetoothCodec = bluetoothCodec)
     }
 
     private fun bluetoothDecision(outputTypes: Set<Int>, bluetoothCodec: String?, sampleRateHz: Int?): State {

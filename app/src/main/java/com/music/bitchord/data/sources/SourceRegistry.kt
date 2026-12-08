@@ -76,8 +76,7 @@ data class SourceConfig(
         get() = qualityOptions.firstOrNull { it.value == pickedQuality } ?: qualityOptions.firstOrNull()
 
     /** Whether this source is shut out right now because it needs an output that isn't connected. */
-    val awaitsLosslessOutput: Boolean
-        get() = checkValidLossless && !LosslessOutput.capable
+    val awaitsLosslessOutput: Boolean get() = false
 
     /**
      * Whether this is an addon known to be out of date: its manifest doesn't
